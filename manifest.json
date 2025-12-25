@@ -1,0 +1,16 @@
+{
+  "short_name": "التلوين",
+  "name": "تطبيق التلوين المميز للنصوص",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3706/3706223.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "./index.html",
+  "display": "standalone",
+  "theme_color": "#5a67d8",
+  "background_color": "#ffffff"
+}

@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المعلم الذكي | Pro V6</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/3706/3706223.png">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cairo:wght@400;700&family=Lateef&display=swap" rel="stylesheet">
+    <style>
+        :root { --main: #5a67d8; --bg: #f0f4f8; --card: #ffffff; }
+        body { background: var(--bg); font-family: 'Cairo', sans-serif; padding: 15px; direction: rtl; margin: 0; }
+        .app-container { max-width: 1100px; margin: auto; background: var(--card); padding: 25px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: var(--main); margin-bottom: 20px; }
+        
+        textarea { width: 100%; height: 140px; border: 2px solid #cbd5e0; border-radius: 15px; padding: 15px; font-size: 1.2rem; outline: none; transition: 0.3s; resize: none; box-sizing: border-box; }
+        textarea:focus { border-color: var(--main); box-shadow: 0 0 10px rgba(90, 103, 216, 0.2); }
+
+        .settings-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; background: #f8fafc; padding: 20px; border-radius: 15px; margin: 20px 0; border: 1px solid #e2e8f0; }
+        .color-box { display: flex; flex-direction: column; align-items: center; font-size: 0.75rem; font-weight: bold; color: #4a5568; }
+        .color-box input { border: none; width: 35px; height: 35px; cursor: pointer; background: none; margin-bottom: 5px; }
+
+        .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+        .btn { flex: 1; padding: 12px; border: none; border-radius: 12px; color: white; cursor: pointer; font-weight: bold; min-width: 110px; font-size: 0.9rem; transition: 0.2s; text-align: center; }
+        .btn:active { transform: scale(0.95); }
+        .btn-paint { background: #5a67d8; }
+        .btn-voice { background: #805ad5; }
+        .btn-save { background: #38a169; }
+        .btn-open { background: #3182ce; }
+        .btn-print { background: #e53e3e; }
+        .btn-copy { background: #2d3748; }
+
+        #displayArea { 
+            padding: 40px; border: 3px dashed #cbd5e0; border-radius: 20px; background: #fff; 
+            min-height: 180px; text-align: right; line-height: 2.8; white-space: pre-wrap; margin-top: 15px;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .archive-section { margin-top: 30px; border-top: 2px solid #edf2f7; padding-top: 20px; }
+        .archive-card { background: #f1f5f9; padding: 10px 15px; border-radius: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 0.9rem; }
+        .archive-btns { display: flex; gap: 5px; }
+        .mini-btn { padding: 5px 10px; border: none; border-radius: 6px; cursor: pointer; font-size: 0.8rem; color: white; }
+
+        @media print { .no-print { display: none !important; } #displayArea { border: none; font-size: 35pt !important; } }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="no-print">
+        <h2>🎨 نظام التلوين والتشكيل المتطور</h2>
+        <textarea id="mainInput" oninput="applyColoring()" placeholder="أدخل النص المشكل هنا..."></textarea>
+
+        <div class="settings-panel">
+            <div class="color-box"><label>فتحة</label><input type="color" id="c_fatha" value="#e53e3e"></div>
+            <div class="color-box"><label>ضمة</label><input type="color" id="c_damma" value="#3182ce"></div>
+            <div class="color-box"><label>كسرة</label><input type="color" id="c_kasra" value="#d69e2e"></div>
+            <div class="color-box"><label>تنوين فتح</label><input type="color" id="c_t_fatha" value="#dd6b20"></div>
+            <div class="color-box"><label>تنوين ضم</label><input type="color" id="c_t_damma" value="#805ad5"></div>
+            <div class="color-box"><label>تنوين كسر</label><input type="color" id="c_t_kasra" value="#38a169"></div>
+            <div class="color-box"><label>شدة+فتح</label><input type="color" id="c_sh_fatha" value="#e53e3e"></div>
+            <div class="color-box"><label>شدة+ضم</label><input type="color" id="c_sh_damma" value="#3182ce"></div>
+            <div class="color-box"><label>شدة+كسر</label><input type="color" id="c_sh_kasra" value="#d69e2e"></div>
+            <div class="color-box"><label>سكون</label><input type="color" id="c_sukun" value="#718096"></div>
+            <div class="color-box"><label>المدود</label><input type="color" id="c_mad" value="#d53f8c"></div>
+            <div class="color-box"><label>النص</label><input type="color" id="c_text" value="#1a202c"></div>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn btn-paint" onclick="applyColoring()">تلوين الآن ✨</button>
+            <button class="btn btn-voice" onclick="readAloud()">استماع 🔊</button>
+            <button class="btn btn-save" onclick="saveToArchive()">حفظ النص 💾</button>
+            <button class="btn btn-open" onclick="openIndependent()">صفحة مستقلة 📄</button>
+            <button class="btn btn-copy" onclick="copyFormatted()">نسخ للورد 📋</button>
+            <button class="btn btn-print" onclick="window.print()">طباعة 🖨️</button>
+        </div>
+
+        <div style="margin-bottom:15px; display:flex; gap:20px; align-items:center;">
+            <span>حجم الخط: <input type="range" id="sizeIn" min="20" max="150" value="55" oninput="applyColoring()"></span>
+            <span>الخط: 
+                <select id="fontIn" onchange="applyColoring()">
+                    <option value="'Amiri'">خط النسخ (أميري)</option>
+                    <option value="'Lateef'">خط المهند</option>
+                    <option value="'Cairo'">خط كايرو</option>
+                </select>
+            </span>
+        </div>
+    </div>
+
+    <div id="displayArea"></div>
+
+    <div class="archive-section no-print">
+        <h3>📂 النصوص المحفوظة (الأرشيف)</h3>
+        <div id="archiveContainer"></div>
+    </div>
+</div>
+
+<script>
+    // الحركات الأساسية والشدة
+    const DIACRITICS = {
+        FATHA: '\u064E', DAMMA: '\u064F', KASRA: '\u0650',
+        T_FATHA: '\u064B', T_DAMMA: '\u064C', T_KASRA: '\u064D',
+        SUKUN: '\u0652', SHADDA: '\u0651'
+    };
+
+    function applyColoring() {
+        const text = document.getElementById('mainInput').value;
+        const out = document.getElementById('displayArea');
+        
+        // جلب الألوان المختارة
+        const colors = {
+            [DIACRITICS.FATHA]: document.getElementById('c_fatha').value,
+            [DIACRITICS.DAMMA]: document.getElementById('c_damma').value,
+            [DIACRITICS.KASRA]: document.getElementById('c_kasra').value,
+            [DIACRITICS.T_FATHA]: document.getElementById('c_t_fatha').value,
+            [DIACRITICS.T_DAMMA]: document.getElementById('c_t_damma').value,
+            [DIACRITICS.T_KASRA]: document.getElementById('c_t_kasra').value,
+            [DIACRITICS.SUKUN]: document.getElementById('c_sukun').value,
+            'SH_F': document.getElementById('c_sh_fatha').value,
+            'SH_D': document.getElementById('c_sh_damma').value,
+            'SH_K': document.getElementById('c_sh_kasra').value,
+            'MAD': document.getElementById('c_mad').value,
+            'TEXT': document.getElementById('c_text').value
+        };
+
+        let resultHTML = "";
+        const chars = [...text]; // استخدام spread لضمان معالجة دقيقة للرموز
+
+        for (let i = 0; i < chars.length; i++) {
+            let char = chars[i];
+            let next = chars[i+1];
+            let after = chars[i+2];
+
+            // تخطي الحركات إذا تمت معالجتها
+            if (Object.values(DIACRITICS).includes(char)) continue;
+
+            // الحالة 1: حرف + شدة + حركة
+            if (next === DIACRITICS.SHADDA) {
+                let shColor = colors[DIACRITICS.SHADDA] || colors.TEXT;
+                if (after === DIACRITICS.FATHA) shColor = colors.SH_F;
+                else if (after === DIACRITICS.DAMMA) shColor = colors.SH_D;
+                else if (after === DIACRITICS.KASRA) shColor = colors.SH_K;
+
+                resultHTML += `<span style="color:${colors.TEXT}">${char}</span><span style="color:${shColor}">${next}${after || ''}</span>`;
+                i += (after && Object.values(DIACRITICS).includes(after)) ? 2 : 1;
+            }
+            // الحالة 2: حرف + حركة عادية
+            else if (next && colors[next]) {
+                resultHTML += `<span style="color:${colors.TEXT}">${char}</span><span style="color:${colors[next]}">${next}</span>`;
+                i++;
+            }
+            // الحالة 3: حروف المد
+            else if (['ا', 'و', 'ي', 'ى', 'أ', 'إ', 'آ'].includes(char) && !next) {
+                 resultHTML += `<span style="color:${colors.MAD}">${char}</span>`;
+            }
+            // الحالة 4: حرف عادي
+            else {
+                resultHTML += `<span style="color:${colors.TEXT}">${char}</span>`;
+            }
+        }
+
+        out.innerHTML = resultHTML;
+        out.style.fontSize = document.getElementById('sizeIn').value + 'px';
+        out.style.fontFamily = document.getElementById('fontIn').value;
+    }
+
+    // القارئ الآلي - إصلاح شامل
+    function readAloud() {
+        const txt = document.getElementById('mainInput').value;
+        if(!txt) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(txt);
+        utterance.lang = 'ar-SA';
+        utterance.rate = 0.7;
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // الصفحة المستقلة
+    function openIndependent() {
+        const content = document.getElementById('displayArea').innerHTML;
+        const font = document.getElementById('fontIn').value;
+        const size = document.getElementById('sizeIn').value;
+        const win = window.open('', '_blank');
+        win.document.write(`
+            <html dir="rtl"><head><title>عرض النص</title>
+            <style>body{padding:50px; text-align:right; font-family:${font}; font-size:${size}px; line-height:3;}</style>
+            </head><body>${content}</body></html>
+        `);
+    }
+
+    // الأرشيف والحفظ
+    let archive = JSON.parse(localStorage.getItem('my_texts')) || [];
+    function saveToArchive() {
+        const txt = document.getElementById('mainInput').value;
+        if(!txt) return;
+        archive.push({ id: Date.now(), content: txt });
+        localStorage.setItem('my_texts', JSON.stringify(archive));
+        renderArchive();
+        alert("تم الحفظ في الأرشيف!");
+    }
+
+    function renderArchive() {
+        const container = document.getElementById('archiveContainer');
+        container.innerHTML = archive.map(item => `
+            <div class="archive-card">
+                <span>${item.content.substring(0, 40)}...</span>
+                <div class="archive-btns">
+                    <button class="mini-btn" style="background:#5a67d8" onclick="loadFromArchive(${item.id})">فتح</button>
+                    <button class="mini-btn" style="background:#e53e3e" onclick="deleteFromArchive(${item.id})">حذف</button>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function loadFromArchive(id) {
+        const item = archive.find(i => i.id === id);
+        if(item) { document.getElementById('mainInput').value = item.content; applyColoring(); }
+    }
+
+    function deleteFromArchive(id) {
+        archive = archive.filter(i => i.id !== id);
+        localStorage.setItem('my_texts', JSON.stringify(archive));
+        renderArchive();
+    }
+
+    function copyFormatted() {
+        const el = document.getElementById('displayArea');
+        const range = document.createRange();
+        range.selectNode(el);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand("copy");
+        alert("تم النسخ! يمكنك الآن اللصق في Word وسيحافظ على الألوان.");
+    }
+
+    window.onload = () => { renderArchive(); applyColoring(); };
+</script>
+</body>
+</html>
